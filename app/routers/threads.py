@@ -43,14 +43,14 @@ async def update_thread_form(
     
     thread.name = name
     thread.instruction = instruction
-    thread.openai_url = openai_url if openai_url else None
-    thread.openai_key = openai_key if openai_key else None
-    thread.openai_model = openai_model if openai_model else None
+    thread.openai_url = openai_url if openai_url and openai_url.strip() else None
+    thread.openai_key = openai_key if openai_key and openai_key.strip() else None
+    thread.openai_model = openai_model if openai_model and openai_model.strip() else None
     thread.keep_output_days = keep_output_days
     thread.include_previous_output = include_previous_output
     thread.notify_on_output = notify_on_output
     thread.notify_on_error = notify_on_error
-    thread.notification_webhook_url = notification_webhook_url if notification_webhook_url else None
+    thread.notification_webhook_url = notification_webhook_url if notification_webhook_url and notification_webhook_url.strip() else None
     
     db.commit()
     
@@ -93,14 +93,14 @@ async def create_thread(
         name=name, 
         instruction=instruction, 
         user_id=current_user.id,
-        openai_url=openai_url if openai_url else None,
-        openai_key=openai_key if openai_key else None,
-        openai_model=openai_model if openai_model else None,
+        openai_url=openai_url if openai_url and openai_url.strip() else None,
+        openai_key=openai_key if openai_key and openai_key.strip() else None,
+        openai_model=openai_model if openai_model and openai_model.strip() else None,
         keep_output_days=keep_output_days,
         include_previous_output=include_previous_output,
         notify_on_output=notify_on_output,
         notify_on_error=notify_on_error,
-        notification_webhook_url=notification_webhook_url if notification_webhook_url else None
+        notification_webhook_url=notification_webhook_url if notification_webhook_url and notification_webhook_url.strip() else None
     )
     db.add(thread)
     db.commit()

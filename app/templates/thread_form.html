@@ -47,7 +47,7 @@
                             <div class="mb-3">
                                 <label for="openai_url" class="form-label">OpenAI Compatible URL</label>
                                 <input type="url" class="form-control" id="openai_url" name="openai_url" 
-                                       value="{{ thread.openai_url if thread else '' }}" 
+                                       value="{{ thread.openai_url if thread and thread.openai_url else '' }}" 
                                        placeholder="{{ user.openai_url if user and user.openai_url else 'https://openrouter.ai/api/v1' }}">
                                 <div class="form-text">Leave empty to use your default: {{ user.openai_url if user and user.openai_url else 'https://openrouter.ai/api/v1' }}</div>
                             </div>
@@ -56,7 +56,7 @@
                             <div class="mb-3">
                                 <label for="openai_model" class="form-label">Model</label>
                                 <input type="text" class="form-control" id="openai_model" name="openai_model" 
-                                       value="{{ thread.openai_model if thread else '' }}" 
+                                       value="{{ thread.openai_model if thread and thread.openai_model else '' }}" 
                                        placeholder="{{ user.openai_model if user and user.openai_model else 'anthropic/claude-3-haiku' }}">
                                 <div class="form-text">Leave empty to use your default: {{ user.openai_model if user and user.openai_model else 'anthropic/claude-3-haiku' }}</div>
                             </div>
@@ -65,7 +65,7 @@
                             <div class="mb-3">
                                 <label for="openai_key" class="form-label">API Key</label>
                                 <input type="password" class="form-control" id="openai_key" name="openai_key" 
-                                       value="{{ thread.openai_key if thread else '' }}" 
+                                       value="{{ thread.openai_key if thread and thread.openai_key else '' }}" 
                                        placeholder="Leave empty to use your default">
                                 <div class="form-text">Your API key for the LLM service</div>
                             </div>
