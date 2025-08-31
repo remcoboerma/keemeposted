@@ -1,0 +1,31 @@
+<div class="modal fade show" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5);">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ 'Edit Thread' if thread else 'Create New Thread' }}</h5>
+                <button type="button" class="btn-close" onclick="this.closest('.modal').remove()"></button>
+            </div>
+            <form hx-post="{{ '/threads/' + thread.id|string if thread else '/threads/' }}" 
+                  hx-target="#threads-list" 
+                  hx-swap="innerHTML"
+                  onsubmit="document.querySelector('.modal').remove()">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Thread Name</label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ thread.name if thread else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="instruction" class="form-label">Instruction</label>
+                        <textarea class="form-control" id="instruction" name="instruction" rows="3">{{ thread.instruction if thread else '' }}</textarea>
+                        <div class="form-text">Instructions for the LLM on how to process content</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Thread</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

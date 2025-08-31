@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends, Form
+from fastapi import APIRouter, HTTPException, Depends, Form, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.models.database import get_db
@@ -26,7 +26,7 @@ async def register(email: str = Form(...), password: str = Form(...), name: str 
     return {"message": "User created successfully"}
 
 @router.post("/token")
-async def login(username: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+async def login(response: Response, username: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
     user = db.query(User).filter(User.email == username).first()
     if not user or not user.verify_password(password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
@@ -34,6 +34,16 @@ async def login(username: str = Form(...), password: str = Form(...), db: Sessio
     access_token_expires = timedelta(minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30)))
     access_token = create_access_token(
         data={"sub": user.email}, expires_delta=access_token_expires
+    )
+    
+    # Set cookie for browser-based auth
+    response.set_cookie(
+        key="access_token", 
+        value=f"Bearer {access_token}",
+        httponly=True,
+        max_age=1800,  # 30 minutes
+        secure=False,  # Set to True in production with HTTPS
+        samesite="lax"
     )
     
     return {"access_token": access_token, "token_type": "bearer"}

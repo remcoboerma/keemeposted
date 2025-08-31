@@ -5,7 +5,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Dashboard</h1>
-    <button class="btn btn-primary" hx-get="/threads/new" hx-target="#modal">Create Thread</button>
+    <button class="btn btn-primary" hx-get="/threads/form" hx-target="#modal">Create Thread</button>
 </div>
 
 <div class="row">
@@ -15,7 +15,7 @@
                 <h5>Your Threads</h5>
             </div>
             <div class="card-body">
-                <div id="threads-list" hx-get="/threads" hx-trigger="load"></div>
+                <div id="threads-list" hx-get="/threads/list" hx-trigger="load"></div>
             </div>
         </div>
     </div>
