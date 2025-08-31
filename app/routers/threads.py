@@ -162,9 +162,17 @@ async def get_sources(thread_id: int, db: Session = Depends(get_db), current_use
     return sources
 
 @router.post("/{thread_id}/sources")
-async def create_source(thread_id: int, name: str = Form(...), source_type: str = Form(...), url: str = Form(None), query: str = Form(None),
-                       interval_minutes: int = Form(60), db: Session = Depends(get_db), 
-                       current_user: User = Depends(get_current_user_dependency)):
+async def create_source(
+    thread_id: int, 
+    name: str = Form(...), 
+    source_type: str = Form(...), 
+    url: Optional[str] = Form(None), 
+    query: Optional[str] = Form(None),
+    interval_minutes: int = Form(60), 
+    is_active: bool = Form(True),
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user_dependency)
+):
     thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
     if not thread:
         raise HTTPException(status_code=404, detail="Thread not found")
@@ -173,21 +181,31 @@ async def create_source(thread_id: int, name: str = Form(...), source_type: str 
         thread_id=thread_id,
         name=name,
         type=source_type,
-        url=url,
-        query=query,
-        interval_minutes=interval_minutes
+        url=url if url else None,
+        query=query if query else None,
+        interval_minutes=interval_minutes,
+        is_active=is_active
     )
     db.add(source)
     db.commit()
     db.refresh(source)
     
     from fastapi.responses import RedirectResponse
-    return RedirectResponse(url=f"/threads/{thread_id}", status_code=302)
+    return RedirectResponse(url=f"/threads/{thread_id}/edit", status_code=302)
 
-@router.put("/{thread_id}/sources/{source_id}")
-async def update_source(thread_id: int, source_id: int, name: str = Form(None), url: str = Form(None), query: str = Form(None),
-                       interval_minutes: int = Form(None), db: Session = Depends(get_db),
-                       current_user: User = Depends(get_current_user_dependency)):
+@router.post("/{thread_id}/sources/{source_id}")
+async def update_source_form(
+    thread_id: int, 
+    source_id: int, 
+    name: str = Form(...), 
+    source_type: str = Form(...), 
+    url: Optional[str] = Form(None), 
+    query: Optional[str] = Form(None),
+    interval_minutes: int = Form(60), 
+    is_active: bool = Form(True),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user_dependency)
+):
     source = db.query(Source).join(Thread).filter(
         Source.id == source_id, 
         Source.thread_id == thread_id, 
@@ -197,20 +215,18 @@ async def update_source(thread_id: int, source_id: int, name: str = Form(None), 
     if not source:
         raise HTTPException(status_code=404, detail="Source not found")
     
-    if name is not None:
-        source.name = name
-    if url is not None:
-        source.url = url
-    if query is not None:
-        source.query = query
-    if interval_minutes is not None:
-        source.interval_minutes = interval_minutes
+    source.name = name
+    source.type = source_type
+    source.url = url if url else None
+    source.query = query if query else None
+    source.interval_minutes = interval_minutes
+    source.is_active = is_active
         
     db.commit()
     db.refresh(source)
     
     from fastapi.responses import RedirectResponse
-    return RedirectResponse(url=f"/threads/{thread_id}", status_code=302)
+    return RedirectResponse(url=f"/threads/{thread_id}/edit", status_code=302)
 
 @router.delete("/{thread_id}/sources/{source_id}")
 async def delete_source(thread_id: int, source_id: int, db: Session = Depends(get_db),

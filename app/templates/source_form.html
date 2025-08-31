@@ -11,6 +11,9 @@
             </div>
             <div class="card-body">
                 <form method="post" action="{{ '/threads/' + thread.id|string + '/sources/' + source.id|string if source else '/threads/' + thread.id|string + '/sources' }}">
+                    {% if source %}
+                        <input type="hidden" name="_method" value="PUT">
+                    {% endif %}
                     <div class="mb-3">
                         <label for="name" class="form-label">Source Name</label>
                         <input type="text" class="form-control" id="name" name="name" 
