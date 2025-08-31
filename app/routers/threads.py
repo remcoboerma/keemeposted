@@ -9,21 +9,28 @@ from fastapi.templating import Jinja2Templates
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 
-@router.get("/list")
-async def get_threads_list(request: Request, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
-    threads = db.query(Thread).filter(Thread.user_id == current_user.id).all()
-    return templates.TemplateResponse("thread_list.html", {"request": request, "threads": threads})
-
-@router.get("/form")
-async def get_thread_form(request: Request):
+@router.get("/new")
+async def new_thread_form(request: Request):
     return templates.TemplateResponse("thread_form.html", {"request": request})
 
-@router.get("/form/{thread_id}")
-async def get_thread_edit_form(request: Request, thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
+@router.get("/{thread_id}/edit")
+async def edit_thread_form(request: Request, thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
     thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
     if not thread:
         raise HTTPException(status_code=404, detail="Thread not found")
     return templates.TemplateResponse("thread_form.html", {"request": request, "thread": thread})
+
+@router.post("/{thread_id}/delete")
+async def delete_thread_form(thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
+    thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
+    if not thread:
+        raise HTTPException(status_code=404, detail="Thread not found")
+    
+    db.delete(thread)
+    db.commit()
+    
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/dashboard", status_code=302)
 
 @router.get("/")
 async def get_threads(db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
@@ -31,15 +38,14 @@ async def get_threads(db: Session = Depends(get_db), current_user: User = Depend
     return threads
 
 @router.post("/")
-async def create_thread(request: Request, name: str = Form(...), instruction: str = Form(None), db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
+async def create_thread(name: str = Form(...), instruction: str = Form(""), db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
     thread = Thread(name=name, instruction=instruction, user_id=current_user.id)
     db.add(thread)
     db.commit()
     db.refresh(thread)
     
-    # Return updated thread list
-    threads = db.query(Thread).filter(Thread.user_id == current_user.id).all()
-    return templates.TemplateResponse("thread_list.html", {"request": request, "threads": threads})
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/dashboard", status_code=302)
 
 @router.get("/{thread_id}")
 async def get_thread(thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
@@ -49,7 +55,7 @@ async def get_thread(thread_id: int, db: Session = Depends(get_db), current_user
     return thread
 
 @router.put("/{thread_id}")
-async def update_thread(request: Request, thread_id: int, name: str = Form(None), instruction: str = Form(None), 
+async def update_thread(thread_id: int, name: str = Form(None), instruction: str = Form(None), 
                        openai_url: str = Form(None), openai_key: str = Form(None), openai_model: str = Form(None),
                        db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
     thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
@@ -70,9 +76,8 @@ async def update_thread(request: Request, thread_id: int, name: str = Form(None)
     db.commit()
     db.refresh(thread)
     
-    # Return updated thread list
-    threads = db.query(Thread).filter(Thread.user_id == current_user.id).all()
-    return templates.TemplateResponse("thread_list.html", {"request": request, "threads": threads})
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url=f"/threads/{thread_id}", status_code=302)
 
 @router.delete("/{thread_id}")
 async def delete_thread(thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
@@ -86,7 +91,7 @@ async def delete_thread(thread_id: int, db: Session = Depends(get_db), current_u
 
 # Source management
 @router.get("/{thread_id}/sources")
-async def get_sources(request: Request, thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
+async def get_sources(thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
     thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
     if not thread:
         raise HTTPException(status_code=404, detail="Thread not found")
@@ -113,7 +118,9 @@ async def create_source(thread_id: int, name: str = Form(...), source_type: str 
     db.add(source)
     db.commit()
     db.refresh(source)
-    return source
+    
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url=f"/threads/{thread_id}", status_code=302)
 
 @router.put("/{thread_id}/sources/{source_id}")
 async def update_source(thread_id: int, source_id: int, name: str = Form(None), url: str = Form(None), query: str = Form(None),
@@ -139,7 +146,9 @@ async def update_source(thread_id: int, source_id: int, name: str = Form(None), 
         
     db.commit()
     db.refresh(source)
-    return source
+    
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url=f"/threads/{thread_id}", status_code=302)
 
 @router.delete("/{thread_id}/sources/{source_id}")
 async def delete_source(thread_id: int, source_id: int, db: Session = Depends(get_db),
@@ -155,4 +164,6 @@ async def delete_source(thread_id: int, source_id: int, db: Session = Depends(ge
     
     db.delete(source)
     db.commit()
-    return {"message": "Source deleted successfully"}
+    
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url=f"/threads/{thread_id}", status_code=302)
