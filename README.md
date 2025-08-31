@@ -40,7 +40,7 @@ The system tracks what you've seen before in the last 2 weeks and avoids mention
 - Use SQLAlchemy for database ORM
 - Use Celery or FastAPI BackgroundTasks for periodic content fetching
 - Use a local PostgreSQL database named 'postgres' in the docker-compose
-- Use docker-compose.yaml for using `docker compose` or `edwh` to manage the services environment
+- Use docker-compose.yml for using `docker compose` or `edwh` to manage the services environment
 - Use `edwh setup` or `ew local.setup` that will invoke the `@task` decorated `setup` function in `tasks.py` using fabric or `edwh`
 - This setup should create/update settings in the `.env` in this folder by using sane defaults and asking the user to override them and provide details on the setting. Use the `edwh.check_env` for that
 - The environment settings saved in .env are used in the docker-compose file
