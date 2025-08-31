@@ -34,6 +34,9 @@ class Source(Base):
     interval_minutes = Column(Integer, default=60)
     is_active = Column(Boolean, default=True)
     last_checked = Column(DateTime)
+    consecutive_failures = Column(Integer, default=0)
+    last_error = Column(String)
+    next_check = Column(DateTime)
     created_at = Column(DateTime, default=datetime.utcnow)
     
     # Relationships
