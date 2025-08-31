@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Form
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from app.models.database import get_db
@@ -10,7 +10,7 @@ import os
 router = APIRouter()
 
 @router.post("/register")
-async def register(email: str, password: str, name: str, db: Session = Depends(get_db)):
+async def register(email: str = Form(...), password: str = Form(...), name: str = Form(...), db: Session = Depends(get_db)):
     # Check if user already exists
     user = db.query(User).filter(User.email == email).first()
     if user:
@@ -26,7 +26,17 @@ async def register(email: str, password: str, name: str, db: Session = Depends(g
     return {"message": "User created successfully"}
 
 @router.post("/token")
-async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+async def login(username: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.email == username).first()
+    if not user or not user.verify_password(password):
+        raise HTTPException(status_code=401, detail="Incorrect email or password")
+    
+    access_token_expires = timedelta(minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30)))
+    access_token = create_access_token(
+        data={"sub": user.email}, expires_delta=access_token_expires
+    )
+    
+    return {"access_token": access_token, "token_type": "bearer"}
     user = db.query(User).filter(User.email == form_data.username).first()
     if not user or not user.verify_password(form_data.password):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
