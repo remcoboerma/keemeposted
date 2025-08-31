@@ -1,0 +1,51 @@
+
+## What is does
+
+Keeps me posted based on one or more searches/scrapes or RSS feeds that within a thread belong to a given context. In this context i want to find NEW information (like new packages releases, new hacks or breaks, new discoveries, new models) and i want to be informed in a relevant nice to listen to format. This way, i keep getting informed based on what's new, but the system should find out what i have seen before in the last 2 weeks, and not mention that again. So i keep getting NEWs instead of OLDs. 
+
+## epics and userstories
+
+### Registration and Authentication
+Users authenticate themselves using an email and  a password because i clicking on email for authentication. 
+Users provide a name and an email adress upon registration so we can adres them and prevent abuse.
+The system sends a validation email with a jwt code inside a hyperlink ferering to this server so the user can click on the link and be validated. 
+The system checks the jwt code for authenticity for it being us  (PSK is enough, read it from the .env) so we know the code we sent is valid without having a batch of codes we maintain in the database. 
+Users can setup a an openai compatible URL, api key and model to use as a default for all threads
+
+### Threads
+Users can manage threads, which means they can create a new one, view/edit/debug it and delete it so they can fully manage the lifecycle of a thread. 
+Users can manage RSS sources for a thread so that the system can automatically subscribe to the feeds, harves new items and add those to the 'content' of the thread. 
+Users can manage search queries that are automatically executed like RSS feeds to search for news and add the returning NEW pages to the content of the thread. 
+Users can manage a webhook for pushed content that will save NEW information sent to the webhook as content in the threat 
+Users can edit an instruction per thread that will tell an LLM how to produce it's output based on the NEW items and whether or not the previous output should be included  (using an $PREVIOUS$ template in the prompt) 
+Users can manage the open compatible URL, apikey and model per thread so they can use different keys for different threads 
+Users can manage the interval per source on how often to query that specific source, so they can combine short frequent updated sources together with longer expensive sources. 
+Users can see and troubleshoot all data in and out per thread, and see a log of all requests to aid in troubleshooting and so forth
+Users can be notified per email or NTFY or webhook on output and error messages. Different signaling can be used for different purposes. 
+The system will every minute iterate over all sources of all threads of all users to find "dirty" sources that need updating, gather the output, process it's items to accumulate more 'content' for the thread and mark the source clean on succesful parsing of it's content. After the processing of the LLM the link to the output as well as the output may be forwarded to a user configurable thread specific webhook for further processing, or it may have ask for notification on NTFY or email. In such a notification a link is included to human readable webpage. 
+Users visiting the human readable output can read the article, mark it seen/unseen, add comments to further instruct the LLM the next time (that should be included in the LLM prompt via $USERFEEDBACK$). 
+The user may share the shareable output link, the output directly (copy as markdown, copy as html, copy as txt) or convert it using elevenlabs for TTS so the user can read it there.   
+The System will run every minute over each thread to see if it should generate a new output from the gathered content and if so it will collect all the content and combine that as plain text or markdown  to format it according to the template the user has defined for the threat and send it to the LLM.The user may set the option to keep the last N days of output that are included so the LLM can semantically VALIDATE that items haven't been seen before. 
+Anonymous users that click on shared output can see the output, but not the entire thread, and can never change anything in the settings for the user. The link doesn't authenticate users, it's just a link to a specific output feed. 
+
+
+## project requirements 
+
+a) start with fast-api for the web part 
+b) create MCP for AI workflows and run/integrate with fast-api using pypi installable packages targetted at combining MCP and fast-api 
+c) use a local postgres database named 'postgres' in the docker-compose 
+d) use docker-compose.yaml for using `docker compose` or `edwh` to manage the services environment. 
+e) use `edwh setup` or `ew local.setup` that will invoke the `@task` decorated `setup` function in `tasks.py` using fabric or `edwh`.
+f) this setup should create/update settings in the `.env` in this folder by using sane defaults and asking the user to override them and provide details on the setting. Use the `edwh.check_env` for that.  
+g) the environment settings saved in .env are used in the docker-compose file
+h) no settings (like passwords, domains, users etc) are stored ANYWHERE ELSE but in the .env file. 
+i) the .env file is ignore in git
+j) all other relevant files (source, documentation) MUST be in git 
+k) use bootstrap 5, preferably with htmx for updates 
+l) don't serialize json to the frontend if you can, avoid using javascript at all cost! 
+m) whenever new content is added to a thread, it must be NEW, which means that the system ought to take care to deduplicate input. This should be based on sane settings: (like iso datetime + package name as a key for a pypi RSS ) or cleaned uri's of RSS files together with iso datetime stamps to identifiy new items (because titles can change and all). hashes of these identifers MUST NOT be seen before. 
+o) openai compatibility is great as this allows for ollama, perplexity, openrouter and more. Use openrouter.ai as the standard. 
+p) apply MVC paradigms to the webserver. real business logic should never be in the webservers controllers, but in a model file instead. 
+  
+
+
