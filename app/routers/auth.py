@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends, Form, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from fastapi.responses import RedirectResponse
 from app.models.database import get_db
 from app.models.user import User
 from app.services.auth_service import create_access_token, get_current_user_dependency
@@ -23,7 +24,7 @@ async def register(email: str = Form(...), password: str = Form(...), name: str 
     db.commit()
     db.refresh(new_user)
     
-    return {"message": "User created successfully"}
+    return RedirectResponse(url="/login", status_code=302)
 
 @router.post("/token")
 async def login(response: Response, username: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
@@ -46,9 +47,15 @@ async def login(response: Response, username: str = Form(...), password: str = F
         samesite="lax"
     )
     
-    # For HTMX, return a redirect header
-    response.headers["HX-Redirect"] = "/dashboard"
-    return {"message": "Login successful"}
+    # Standard redirect
+    response.status_code = 302
+    response.headers["Location"] = "/dashboard"
+    return response
+
+@router.get("/logout")
+async def logout(response: Response):
+    response.delete_cookie("access_token")
+    return RedirectResponse(url="/login", status_code=302)
 
 @router.get("/me")
 async def read_users_me(current_user: User = Depends(get_current_user_dependency)):

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Dashboard</h1>
-    <button class="btn btn-primary" hx-get="/threads/form" hx-target="#modal">Create Thread</button>
+    <a href="/threads/new" class="btn btn-primary">Create Thread</a>
 </div>
 
 <div class="row">
@@ -15,11 +15,31 @@
                 <h5>Your Threads</h5>
             </div>
             <div class="card-body">
-                <div id="threads-list" hx-get="/threads/list" hx-trigger="load"></div>
+                {% if threads %}
+                    <div class="row">
+                        {% for thread in threads %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ thread.name }}</h5>
+                                    <p class="card-text">{{ thread.instruction[:100] if thread.instruction else 'No instruction set' }}...</p>
+                                    <div class="btn-group">
+                                        <a href="/threads/{{ thread.id }}" class="btn btn-primary btn-sm">View</a>
+                                        <a href="/threads/{{ thread.id }}/edit" class="btn btn-secondary btn-sm">Edit</a>
+                                        <form method="post" action="/threads/{{ thread.id }}/delete" style="display: inline;">
+                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No threads yet. Create your first thread to get started!</p>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
-
-<div id="modal"></div>
 {% endblock %}

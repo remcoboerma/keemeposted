@@ -10,7 +10,7 @@
                 <h3>Sign In</h3>
             </div>
             <div class="card-body">
-                <form hx-post="/auth/token" hx-target="#result" hx-swap="innerHTML">
+                <form method="post" action="/auth/token">
                     <div class="mb-3">
                         <label for="username" class="form-label">Email Address</label>
                         <input type="email" class="form-control" id="username" name="username" required>
@@ -23,7 +23,6 @@
                         <button type="submit" class="btn btn-primary">Sign In</button>
                     </div>
                 </form>
-                <div id="result" class="mt-3"></div>
                 <div class="text-center mt-3">
                     <p>Don't have an account? <a href="/register">Create one here</a></p>
                 </div>
