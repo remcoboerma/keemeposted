@@ -1,4 +1,5 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime
+from sqlalchemy.orm import relationship
 from app.models.database import Base
 from datetime import datetime
 from passlib.context import CryptContext
@@ -18,6 +19,9 @@ class User(Base):
     openai_url = Column(String, default="https://openrouter.ai/api/v1")
     openai_key = Column(String)
     openai_model = Column(String, default="anthropic/claude-3-haiku")
+    
+    # Relationship to threads
+    threads = relationship("Thread", back_populates="user")
     
     def verify_password(self, plain_password):
         return pwd_context.verify(plain_password, self.hashed_password)
