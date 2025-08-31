@@ -46,7 +46,9 @@ async def login(response: Response, username: str = Form(...), password: str = F
         samesite="lax"
     )
     
-    return {"access_token": access_token, "token_type": "bearer"}
+    # For HTMX, return a redirect header
+    response.headers["HX-Redirect"] = "/dashboard"
+    return {"message": "Login successful"}
 
 @router.get("/me")
 async def read_users_me(current_user: User = Depends(get_current_user)):

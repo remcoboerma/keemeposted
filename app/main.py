@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, Depends
+from fastapi import FastAPI, Request, Depends, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -40,13 +40,17 @@ async def root(request: Request):
     return templates.TemplateResponse("login.html", {"request": request})
 
 @app.get("/dashboard")
-async def dashboard(request: Request, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    threads = db.query(Thread).filter(Thread.user_id == current_user.id).all()
-    return templates.TemplateResponse("dashboard.html", {
-        "request": request, 
-        "user": current_user,
-        "threads": threads
-    })
+async def dashboard(request: Request, db: Session = Depends(get_db)):
+    try:
+        current_user = get_current_user(request, db)
+        threads = db.query(Thread).filter(Thread.user_id == current_user.id).all()
+        return templates.TemplateResponse("dashboard.html", {
+            "request": request, 
+            "user": current_user,
+            "threads": threads
+        })
+    except HTTPException:
+        return templates.TemplateResponse("login.html", {"request": request})
 
 @app.get("/login")
 async def login_page(request: Request):
