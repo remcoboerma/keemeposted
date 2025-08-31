@@ -11,15 +11,15 @@ router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
 
 @router.get("/new")
-async def new_thread_form(request: Request):
-    return templates.TemplateResponse("thread_form.html", {"request": request})
+async def new_thread_form(request: Request, current_user: User = Depends(get_current_user_dependency)):
+    return templates.TemplateResponse("thread_form.html", {"request": request, "user": current_user})
 
 @router.get("/{thread_id}/edit")
 async def edit_thread_form(request: Request, thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
     thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
     if not thread:
         raise HTTPException(status_code=404, detail="Thread not found")
-    return templates.TemplateResponse("thread_form.html", {"request": request, "thread": thread})
+    return templates.TemplateResponse("thread_form.html", {"request": request, "thread": thread, "user": current_user})
 
 @router.post("/{thread_id}")
 async def update_thread_form(
