@@ -36,8 +36,9 @@ The system tracks what you've seen before in the last 2 weeks and avoids mention
 ## Project Requirements
 
 ### Technical Architecture
-- Start with FastAPI for the web part
-- Create MCP for AI workflows and run/integrate with FastAPI using PyPI installable packages targeted at combining MCP and FastAPI
+- Use FastAPI for the web framework
+- Use SQLAlchemy for database ORM
+- Use Celery or FastAPI BackgroundTasks for periodic content fetching
 - Use a local PostgreSQL database named 'postgres' in the docker-compose
 - Use docker-compose.yaml for using `docker compose` or `edwh` to manage the services environment
 - Use `edwh setup` or `ew local.setup` that will invoke the `@task` decorated `setup` function in `tasks.py` using fabric or `edwh`
