@@ -78,7 +78,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="include_previous_output" 
                                            name="include_previous_output" value="true"
-                                           {{ 'checked' if thread and thread.include_previous_output else '' if thread else 'checked' }}>
+                                           {{ 'checked' if (thread and thread.include_previous_output) or (not thread) else '' }}>
                                     <label class="form-check-label" for="include_previous_output">
                                         Include Previous Output
                                     </label>
@@ -91,7 +91,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="notify_on_output" 
                                            name="notify_on_output" value="true"
-                                           {{ 'checked' if thread and thread.notify_on_output else '' if thread else 'checked' }}>
+                                           {{ 'checked' if (thread and thread.notify_on_output) or (not thread) else '' }}>
                                     <label class="form-check-label" for="notify_on_output">
                                         Notify on New Output
                                     </label>
@@ -106,7 +106,7 @@
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="notify_on_error" 
                                            name="notify_on_error" value="true"
-                                           {{ 'checked' if thread and thread.notify_on_error else '' if thread else 'checked' }}>
+                                           {{ 'checked' if (thread and thread.notify_on_error) or (not thread) else '' }}>
                                     <label class="form-check-label" for="notify_on_error">
                                         Notify on Errors
                                     </label>
