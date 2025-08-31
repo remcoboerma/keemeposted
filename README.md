@@ -41,7 +41,7 @@ g) the environment settings saved in .env are used in the docker-compose file
 h) no settings (like passwords, domains, users etc) are stored ANYWHERE ELSE but in the .env file. 
 i) the .env file is ignore in git
 j) all other relevant files (source, documentation) MUST be in git 
-k) use bootstrap 5, preferably with htmx for updates 
+k) use bootstrap 5, preferably with htmx for updates. Ensure full mobile responsiveness across mobile, tablet, desktop, and widescreen. Include dark/light mode toggle and selectable fonts for accessibility (visually impaired and cognitively impaired users).
 l) don't serialize json to the frontend if you can, avoid using javascript at all cost! 
 m) whenever new content is added to a thread, it must be NEW, which means that the system ought to take care to deduplicate input. This should be based on sane settings: (like iso datetime + package name as a key for a pypi RSS ) or cleaned uri's of RSS files together with iso datetime stamps to identifiy new items (because titles can change and all). hashes of these identifers MUST NOT be seen before. 
 o) openai compatibility is great as this allows for ollama, perplexity, openrouter and more. Use openrouter.ai as the standard. 
