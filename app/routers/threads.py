@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Form
 from sqlalchemy.orm import Session
 from app.models.database import get_db
 from app.models.thread import Thread, Source
@@ -13,7 +13,7 @@ async def get_threads(db: Session = Depends(get_db), current_user: User = Depend
     return threads
 
 @router.post("/")
-async def create_thread(name: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def create_thread(name: str = Form(...), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     thread = Thread(name=name, user_id=current_user.id)
     db.add(thread)
     db.commit()

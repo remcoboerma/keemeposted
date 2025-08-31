@@ -19,6 +19,8 @@ class User(Base):
     openai_url = Column(String, default="https://openrouter.ai/api/v1")
     openai_key = Column(String)
     openai_model = Column(String, default="anthropic/claude-3-haiku")
+    notification_email = Column(Boolean, default=True)
+    ntfy_topic = Column(String)
     
     # Relationship to threads
     threads = relationship("Thread", back_populates="user")

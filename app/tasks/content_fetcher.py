@@ -3,7 +3,7 @@ import os
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 from app.models.database import SessionLocal
-from app.models.thread import Source, Thread
+from app.models.thread import Source, Thread, Output
 from app.models.user import User
 from app.services.content_service import process_source_content
 from app.services.llm_service import llm_service

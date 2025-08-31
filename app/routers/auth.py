@@ -37,16 +37,6 @@ async def login(username: str = Form(...), password: str = Form(...), db: Sessio
     )
     
     return {"access_token": access_token, "token_type": "bearer"}
-    user = db.query(User).filter(User.email == form_data.username).first()
-    if not user or not user.verify_password(form_data.password):
-        raise HTTPException(status_code=401, detail="Incorrect email or password")
-    
-    access_token_expires = timedelta(minutes=int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", 30)))
-    access_token = create_access_token(
-        data={"sub": user.email}, expires_delta=access_token_expires
-    )
-    
-    return {"access_token": access_token, "token_type": "bearer"}
 
 @router.get("/me")
 async def read_users_me(current_user: User = Depends(get_current_user)):
