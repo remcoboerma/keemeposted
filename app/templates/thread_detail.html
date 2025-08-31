@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{{ thread.name }} - News Aggregator{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ thread.name }}</h1>
+    <div>
+        <button class="btn btn-secondary" hx-get="/threads/{{ thread.id }}/edit" hx-target="#modal">Edit</button>
+        <button class="btn btn-danger" hx-delete="/threads/{{ thread.id }}" hx-confirm="Are you sure?">Delete</button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Content</h5>
+            </div>
+            <div class="card-body">
+                <div id="content-list" hx-get="/content/threads/{{ thread.id }}" hx-trigger="load"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Sources</h5>
+            </div>
+            <div class="card-body">
+                <div id="sources-list" hx-get="/threads/{{ thread.id }}/sources" hx-trigger="load"></div>
+                <button class="btn btn-primary mt-3" hx-get="/threads/{{ thread.id }}/sources/new" hx-target="#modal">Add Source</button>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Settings</h5>
+            </div>
+            <div class="card-body">
+                <form hx-put="/threads/{{ thread.id }}">
+                    <div class="mb-3">
+                        <label for="instruction" class="form-label">Instruction</label>
+                        <textarea class="form-control" id="instruction" name="instruction" rows="3">{{ thread.instruction or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="openai_url" class="form-label">OpenAI URL</label>
+                        <input type="url" class="form-control" id="openai_url" name="openai_url" value="{{ thread.openai_url or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="openai_key" class="form-label">API Key</label>
+                        <input type="password" class="form-control" id="openai_key" name="openai_key" value="{{ thread.openai_key or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="openai_model" class="form-label">Model</label>
+                        <input type="text" class="form-control" id="openai_model" name="openai_model" value="{{ thread.openai_model or '' }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal"></div>
+{% endblock %}
