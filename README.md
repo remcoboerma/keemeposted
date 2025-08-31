@@ -50,3 +50,60 @@ q) include export/backup functionality: export thread configurations (JSON/YAML)
   
 
 
+# News Aggregator and Intelligence System
+
+## What it does
+
+Keeps you posted based on one or more searches/scrapes or RSS feeds within a thread context. The system finds NEW information (like new package releases, new hacks or breaks, new discoveries, new models) and informs you in a relevant, nice-to-listen-to format. 
+
+The system tracks what you've seen before in the last 2 weeks and avoids mentioning the same information again, ensuring you keep getting NEWs instead of OLDs.
+
+## Features and User Stories
+
+### Registration and Authentication
+- Users authenticate using email and password
+- Registration requires name and email address
+- Validation via email with JWT code in hyperlink
+- JWT validation using PSK from .env file
+- OpenAI compatible URL, API key, and model setup as defaults
+
+### Threads Management
+- Create, view, edit, debug, and delete threads
+- Manage RSS sources with automatic subscription and harvesting
+- Manage search queries that execute automatically and add new pages to thread content
+- Webhook management for pushed content
+- Per-thread instructions for LLM output generation with $PREVIOUS$ template support
+- Per-thread OpenAI compatible URL, API key, and model settings
+- Configurable intervals per source (e.g., PyPI every 5 minutes, blogs every 6 hours)
+- Respects HTTP rate limiting (429, 503) with exponential backoff
+- Full troubleshooting data and request logs
+- Email, NTFY, or webhook notifications for output and errors
+- Shared output links for anonymous users (read-only access)
+
+### Content Processing
+- System iterates over all sources every minute to find "dirty" sources needing updates
+- Processes items to accumulate content and marks sources clean on successful parsing
+- Combines content as plain text or markdown according to user-defined templates
+- Sends formatted content to LLM for processing
+- User-configurable option to keep last N days of output for semantic validation
+- Hard deduplication based on publication timestamps and source identifiers
+- Semantic deduplication handled by LLM for similar content from different sources
+- Output forwarding to user-configurable webhooks
+- Human-readable output with marking capabilities and user feedback ($USERFEEDBACK$)
+- Content sharing options (markdown, HTML, TXT, TTS via ElevenLabs)
+
+### Technical Requirements
+- FastAPI for web framework
+- MCP integration for AI workflows
+- Local PostgreSQL database named 'postgres'
+- Docker Compose for service management
+- `edwh setup` or `ew local.setup` for initial configuration
+- Environment settings in .env file only (git ignored)
+- Bootstrap 5 with HTMX for UI updates
+- Full mobile responsiveness with dark/light mode toggle
+- Accessible fonts for visually and cognitively impaired users
+- Minimal JavaScript usage
+- Cross-user source deduplication
+- OpenAI compatibility (Ollama, Perplexity, OpenRouter, etc.)
+- MVC architecture with business logic in model files
+- Export/backup functionality (JSON/YAML, OPML, user settings)
