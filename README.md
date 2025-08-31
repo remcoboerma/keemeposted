@@ -45,7 +45,8 @@ k) use bootstrap 5, preferably with htmx for updates
 l) don't serialize json to the frontend if you can, avoid using javascript at all cost! 
 m) whenever new content is added to a thread, it must be NEW, which means that the system ought to take care to deduplicate input. This should be based on sane settings: (like iso datetime + package name as a key for a pypi RSS ) or cleaned uri's of RSS files together with iso datetime stamps to identifiy new items (because titles can change and all). hashes of these identifers MUST NOT be seen before. 
 o) openai compatibility is great as this allows for ollama, perplexity, openrouter and more. Use openrouter.ai as the standard. 
-p) apply MVC paradigms to the webserver. real business logic should never be in the webservers controllers, but in a model file instead. 
+p) apply MVC paradigms to the webserver. real business logic should never be in the webservers controllers, but in a model file instead.
+q) include export/backup functionality: export thread configurations (JSON/YAML), OPML export for RSS feeds, backup/restore user settings, and thread template sharing capabilities.
   
 
 
