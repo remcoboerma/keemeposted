@@ -21,9 +21,9 @@
                     <div class="mb-3">
                         <label for="source_type" class="form-label">Source Type</label>
                         <select class="form-control" id="source_type" name="source_type" required onchange="toggleSourceFields()">
-                            <option value="rss" {{ 'selected' if source and source.type == 'rss' else '' }}>RSS Feed</option>
-                            <option value="search" {{ 'selected' if source and source.type == 'search' else '' }}>Search Query</option>
-                            <option value="webhook" {{ 'selected' if source and source.type == 'webhook' else '' }}>Webhook</option>
+                            <option value="rss" {{ 'selected' if source and source.type == 'rss' else '' if source else 'selected' }}>RSS Feed</option>
+                            <option value="search" {{ 'selected' if source and source.type == 'search' else '' if source else '' }}>Search Query</option>
+                            <option value="webhook" {{ 'selected' if source and source.type == 'webhook' else '' if source else '' }}>Webhook</option>
                         </select>
                     </div>
                     
@@ -55,7 +55,7 @@
                                 <div class="form-check mt-4">
                                     <input class="form-check-input" type="checkbox" id="is_active" 
                                            name="is_active" value="true"
-                                           {{ 'checked' if not source or source.is_active else '' }}>
+                                           {{ 'checked' if source and source.is_active else '' if source else 'checked' }}>
                                     <label class="form-check-label" for="is_active">
                                         Active
                                     </label>
