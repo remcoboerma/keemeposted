@@ -178,9 +178,9 @@ def setup(c: Context, verbose=False):
         print(f"📁 Configuration saved to: {config_dotenv.absolute()}")
         print("\n🚀 Next steps:")
         print("1. Review and update the .env file with your actual values")
-        print("2. Run: docker-compose up -d db")
+        print("2. Run: docker compose up -d db")
         print("3. Run: ew local.init_db")
-        print("4. Run: docker-compose up")
+        print("4. Run: docker compose up")
         
         return {
             'success': True,
@@ -238,7 +238,33 @@ def migrate(c: Context):
 def dev(c: Context):
     """Start development environment"""
     print("🚀 Starting development environment...")
-    c.run("docker-compose up --build")
+    c.run("docker compose up --build")
+
+@task
+def start_db(c: Context):
+    """Start only the database service"""
+    print("🗄️ Starting database...")
+    c.run("docker compose up -d db")
+
+@task
+def stop(c: Context):
+    """Stop all services"""
+    print("🛑 Stopping services...")
+    c.run("docker compose down")
+
+@task
+def logs(c: Context, service=""):
+    """View logs for services"""
+    if service:
+        c.run(f"docker compose logs -f {service}")
+    else:
+        c.run("docker compose logs -f")
+
+@task
+def restart(c: Context):
+    """Restart all services"""
+    print("🔄 Restarting services...")
+    c.run("docker compose restart")
 
 @task
 def test_db(c: Context):
