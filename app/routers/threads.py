@@ -20,6 +20,20 @@ async def edit_thread_form(request: Request, thread_id: int, db: Session = Depen
         raise HTTPException(status_code=404, detail="Thread not found")
     return templates.TemplateResponse("thread_form.html", {"request": request, "thread": thread})
 
+@router.post("/{thread_id}")
+async def update_thread_form(thread_id: int, name: str = Form(...), instruction: str = Form(""), 
+                            db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
+    thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
+    if not thread:
+        raise HTTPException(status_code=404, detail="Thread not found")
+    
+    thread.name = name
+    thread.instruction = instruction
+    db.commit()
+    
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/dashboard", status_code=302)
+
 @router.post("/{thread_id}/delete")
 async def delete_thread_form(thread_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user_dependency)):
     thread = db.query(Thread).filter(Thread.id == thread_id, Thread.user_id == current_user.id).first()
